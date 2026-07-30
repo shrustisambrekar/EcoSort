@@ -10,5 +10,5 @@ gunicorn==23.0.0
 # CPU-only build — much smaller download than `tensorflow`, and plenty
 # fast enough for single-image inference. Swap for `tensorflow` (GPU
 # support) if you have a CUDA-capable GPU and want faster training.
-tensorflow-cpu==2.21.0
-numpy==2.4.4
+tensorflow-cpu==2.16.1
+numpy==1.26.4
