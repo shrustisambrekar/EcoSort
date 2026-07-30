@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — EcoSort</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 29C24.5 29 29 24 29 16.5C20.5 16.5 16 21.5 16 29Z' fill='%237FB069'/%3E%3Cpath d='M16 29C7.5 29 3 24 3 16.5C11.5 16.5 16 21.5 16 29Z' fill='%233A6B35'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/variables.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/pages.css">
+</head>
+<body data-page="admin">
+
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="brand">
+      <svg viewBox="0 0 32 32" fill="none"><path d="M16 29C24.5 29 29 24 29 16.5C20.5 16.5 16 21.5 16 29Z" fill="#7FB069"/><path d="M16 29C7.5 29 3 24 3 16.5C11.5 16.5 16 21.5 16 29Z" fill="#3A6B35"/></svg>
+      EcoSort
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html" data-page="home">Home</a></li>
+      <li><a href="dashboard.html" data-page="dashboard">Dashboard</a></li>
+      <li><a href="classifier.html" data-page="classifier">Classifier</a></li>
+      <li><a href="guide.html" data-page="guide">Guide</a></li>
+      <li><a href="compost.html" data-page="compost">Compost</a></li>
+      <li><a href="learn.html" data-page="learn">Learn</a></li>
+      <li><a href="rewards.html" data-page="rewards">Rewards</a></li>
+      <li><a href="profile.html" data-page="profile">Profile</a></li>
+    </ul>
+    <div class="nav-actions">
+      <span class="chip chip-hazardous">Admin</span>
+      <a href="profile.html" class="nav-avatar" title="Ananya Rao">AR</a>
+      <a href="index.html" id="logout-link" class="btn btn-ghost btn-sm">Log Out</a>
+    </div>
+    <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</nav>
+
+<main class="page-main">
+  <div class="container">
+    <span class="eyebrow">Admin Panel</span>
+    <h2>Platform overview</h2>
+
+    <div class="admin-layout">
+      <aside class="admin-sidebar">
+        <ul>
+          <li><a href="#" class="active" data-section="section-analytics">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 19V9M12 19V5M20 19v-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Analytics</a></li>
+          <li><a href="#" data-section="section-users">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3.2" stroke="currentColor" stroke-width="1.8"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 8.5a3 3 0 110-6M15 14c2.8.3 5 2.7 5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Manage Users</a></li>
+          <li><a href="#" data-section="section-content">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v15.5H6.5A2.5 2.5 0 004 21V5.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg> Content</a></li>
+          <li><a href="#" data-section="section-categories">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Waste Categories</a></li>
+        </ul>
+      </aside>
+
+      <div>
+        <!-- ANALYTICS -->
+        <section class="admin-section active" id="section-analytics">
+          <div class="grid grid-4" style="margin-bottom:var(--sp-6)">
+            <div class="stat-card"><span class="stat-label">Total Users</span><span class="stat-value" id="admin-total-users">—</span></div>
+            <div class="stat-card"><span class="stat-label">Classifications</span><span class="stat-value" id="admin-total-classifications">—</span></div>
+            <div class="stat-card"><span class="stat-label">Compost Logged</span><span class="stat-value" id="admin-total-compost">—</span></div>
+            <div class="stat-card"><span class="stat-label">Top Category</span><span class="stat-value" id="admin-top-category" style="font-size:var(--fs-lg)">—</span></div>
+          </div>
+          <div class="chart-card">
+            <h3>User growth</h3>
+            <canvas id="growthChart"></canvas>
+          </div>
+        </section>
+
+        <!-- USERS -->
+        <section class="admin-section" id="section-users">
+          <div class="admin-toolbar">
+            <h3 style="margin:0">Manage Users</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Email</th><th>Joined</th><th>Points</th><th>Status</th><th></th></tr></thead>
+              <tbody id="admin-users-body"><tr><td colspan="6" class="text-center text-muted">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- CONTENT -->
+        <section class="admin-section" id="section-content">
+          <div class="admin-toolbar">
+            <h3 style="margin:0">Educational Content</h3>
+            <button class="btn btn-primary btn-sm" onclick="showToast('Article editor is a placeholder in this demo', 'success')">+ Add Article</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Title</th><th>Category</th><th>Status</th><th></th></tr></thead>
+              <tbody id="admin-content-body"><tr><td colspan="4" class="text-center text-muted">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- CATEGORIES -->
+        <section class="admin-section" id="section-categories">
+          <div class="admin-toolbar">
+            <h3 style="margin:0">Waste Categories</h3>
+            <button class="btn btn-primary btn-sm" onclick="showToast('Category editor is a placeholder in this demo', 'success')">+ Add Category</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Category</th><th>Description</th><th>Examples</th><th></th></tr></thead>
+              <tbody id="admin-categories-body"><tr><td colspan="4" class="text-center text-muted">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer" style="margin-top:var(--sp-8)">
+  <div class="container footer-bottom" style="border-top:none;padding-top:0">
+    <span>© <span data-year></span> EcoSort. All rights reserved.</span>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/mockData.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/pages/admin.js"></script>
+</body>
+</html>

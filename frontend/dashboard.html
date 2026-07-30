@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — EcoSort AI</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 29C24.5 29 29 24 29 16.5C20.5 16.5 16 21.5 16 29Z' fill='%237FB069'/%3E%3Cpath d='M16 29C7.5 29 3 24 3 16.5C11.5 16.5 16 21.5 16 29Z' fill='%233A6B35'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/variables.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/pages.css">
+</head>
+<body data-page="dashboard">
+
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="brand">
+      <svg viewBox="0 0 32 32" fill="none"><path d="M16 29C24.5 29 29 24 29 16.5C20.5 16.5 16 21.5 16 29Z" fill="#7FB069"/><path d="M16 29C7.5 29 3 24 3 16.5C11.5 16.5 16 21.5 16 29Z" fill="#3A6B35"/></svg>
+      EcoSort AI
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html" data-page="home">Home</a></li>
+      <li><a href="dashboard.html" data-page="dashboard">Dashboard</a></li>
+      <li><a href="classifier.html" data-page="classifier">Classifier</a></li>
+      <li><a href="guide.html" data-page="guide">Guide</a></li>
+      <li><a href="compost.html" data-page="compost">Compost</a></li>
+      <li><a href="learn.html" data-page="learn">Learn</a></li>
+      <li><a href="rewards.html" data-page="rewards">Rewards</a></li>
+      <li><a href="profile.html" data-page="profile">Profile</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="profile.html" class="nav-avatar" title="Ananya Rao">AR</a>
+      <a href="index.html" id="logout-link" class="btn btn-ghost btn-sm">Log Out</a>
+    </div>
+    <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</nav>
+
+<main class="page-main">
+  <div class="container">
+
+    <div class="welcome-banner">
+      <div>
+        <h2>Welcome back<span id="welcome-name"></span> 🌱</h2>
+        <p id="welcome-streak">Loading…</p>
+      </div>
+      <a href="classifier.html" class="btn btn-amber btn-lg">Classify Waste</a>
+    </div>
+
+    <div class="grid grid-4">
+      <div class="stat-card">
+        <span class="stat-label"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" width="18" height="18"><circle cx="12" cy="13" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M4 8h3l1.5-2h7L17 8h3v11H4V8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>Waste Classified</span>
+        <span class="stat-value" id="stat-classified">—</span>
+        <span class="stat-delta" id="delta-classified">—</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" width="18" height="18"><path d="M12 21V12M12 12c0-4 3-7 7-7 0 4-3 7-7 7zM12 12C12 8 9 5 5 5c0 4 3 7 7 7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>Compost Entries</span>
+        <span class="stat-value" id="stat-compost">—</span>
+        <span class="stat-delta" id="delta-compost">—</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" width="18" height="18"><circle cx="12" cy="8" r="5" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 12.5L7 21l5-2.5L17 21l-1.5-8.5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>Eco Points</span>
+        <span class="stat-value" id="stat-points">—</span>
+        <span class="stat-delta" id="delta-level">—</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" width="18" height="18"><path d="M12 2C8 6 5 9.5 5 13.5A7 7 0 0019 13.5C19 9.5 16 6 12 2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>CO₂ Impact</span>
+        <span class="stat-value" id="stat-impact">—</span>
+        <span class="stat-delta">Saved to date</span>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="chart-card">
+        <h3>Weekly sorting activity</h3>
+        <canvas id="weeklyChart"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Category breakdown</h3>
+        <canvas id="categoryChart"></canvas>
+      </div>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:var(--sp-6)">
+      <div class="card" style="grid-column:1/-1">
+        <h3>Recent Activity</h3>
+        <ul class="activity-list" id="activity-list"><li><div class="loading-state"><svg class="leaf-spinner" viewBox="0 0 24 24" fill="none"><path d="M12 21V10M12 10c0-4.4 3.6-8 8-8 0 4.4-3.6 8-8 8zM12 10C12 5.6 8.4 2 4 2c0 4.4 3.6 8 8 8z" fill="var(--color-sprout)"/></svg><span>Loading…</span></div></li></ul>
+      </div>
+    </div>
+
+    <div class="quick-actions">
+      <a href="classifier.html" class="btn btn-primary">Classify Waste</a>
+      <a href="compost.html" class="btn btn-secondary">Log Compost</a>
+      <a href="guide.html" class="btn btn-secondary">Segregation Guide</a>
+      <a href="learn.html" class="btn btn-secondary">Learning Center</a>
+    </div>
+
+  </div>
+</main>
+
+<footer class="site-footer" style="margin-top:var(--sp-8)">
+  <div class="container footer-bottom" style="border-top:none;padding-top:0">
+    <span>© <span data-year></span> EcoSort AI. All rights reserved.</span>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/mockData.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/pages/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoSort — Smart Biodegradable Waste Management</title>
+<meta name="description" content="AI-powered waste classification, compost tracking, and segregation guidance for households and businesses.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 29C24.5 29 29 24 29 16.5C20.5 16.5 16 21.5 16 29Z' fill='%237FB069'/%3E%3Cpath d='M16 29C7.5 29 3 24 3 16.5C11.5 16.5 16 21.5 16 29Z' fill='%233A6B35'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/variables.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/pages.css">
+</head>
+<body data-page="home">
+
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="brand">
+      <svg viewBox="0 0 32 32" fill="none"><path d="M16 29C24.5 29 29 24 29 16.5C20.5 16.5 16 21.5 16 29Z" fill="#7FB069"/><path d="M16 29C7.5 29 3 24 3 16.5C11.5 16.5 16 21.5 16 29Z" fill="#3A6B35"/></svg>
+      EcoSort
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html" data-page="home">Home</a></li>
+      <li><a href="dashboard.html" data-page="dashboard">Dashboard</a></li>
+      <li><a href="classifier.html" data-page="classifier">Classifier</a></li>
+      <li><a href="guide.html" data-page="guide">Guide</a></li>
+      <li><a href="compost.html" data-page="compost">Compost</a></li>
+      <li><a href="learn.html" data-page="learn">Learn</a></li>
+      <li><a href="rewards.html" data-page="rewards">Rewards</a></li>
+      <li><a href="profile.html" data-page="profile">Profile</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="login.html" class="btn btn-ghost btn-sm">Log In</a>
+      <a href="register.html" class="btn btn-primary btn-sm">Get Started</a>
+    </div>
+    <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</nav>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero-inner">
+      <div>
+        <span class="eyebrow">AI-powered waste sorting</span>
+        <h1>Point, snap, and know exactly where your waste <em>belongs</em>.</h1>
+        <p class="hero-lede">EcoSort reads a photo of your waste and tells you in seconds whether it's compostable, recyclable, landfill, or hazardous — then helps you track the compost you save along the way.</p>
+        <div class="hero-actions">
+          <a href="register.html" class="btn btn-primary btn-lg">Get Started Free</a>
+          <a href="#how-it-works" class="btn btn-secondary btn-lg">See How It Works</a>
+        </div>
+        <div class="hero-stats">
+          <div><span class="stat-num">28,430+</span><span class="stat-lbl">items sorted</span></div>
+          <div><span class="stat-num">6,120 kg</span><span class="stat-lbl">composted</span></div>
+          <div><span class="stat-num">1,284</span><span class="stat-lbl">households</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="scan-frame">
+          <svg viewBox="0 0 24 24" fill="none" width="40" height="40" style="margin:0 auto"><path d="M4 7V5a1 1 0 011-1h2M4 17v2a1 1 0 001 1h2M20 7V5a1 1 0 00-1-1h-2M20 17v2a1 1 0 01-1 1h-2" stroke="#3A6B35" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="4" stroke="#3A6B35" stroke-width="1.8"/></svg>
+          <p class="text-sm" style="margin:var(--sp-3) 0 0">Photo: banana peel</p>
+        </div>
+        <div class="scan-result">
+          <span class="chip chip-compostable">Compostable</span>
+          <span class="mono text-sm">94% confidence</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container"><div class="horizon-divider"></div></div>
+
+  <!-- FEATURES -->
+  <section class="section" id="features">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">What's inside</span>
+        <h2>Everything a household needs to sort waste with confidence</h2>
+      </div>
+      <div class="feature-grid">
+        <div class="card feature-card reveal">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="13" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M4 8h3l1.5-2h7L17 8h3v11H4V8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></div>
+          <h3>AI Waste Classifier</h3>
+          <p>Upload or drag in a photo of any item and get an instant category, confidence score, and disposal recommendation.</p>
+        </div>
+        <div class="card feature-card reveal">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21V12M12 12c0-4 3-7 7-7 0 4-3 7-7 7zM12 12C12 8 9 5 5 5c0 4 3 7 7 7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></div>
+          <h3>Compost Tracker</h3>
+          <p>Log every batch, watch your monthly goal fill up, and keep a streak going with a simple daily habit.</p>
+        </div>
+        <div class="card feature-card reveal">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+          <h3>Segregation Guide</h3>
+          <p>A searchable reference for exactly how to dispose of anything, color-coded the same way across the whole app.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section" id="how-it-works" style="background:var(--color-surface);border-top:1px solid var(--color-border);border-bottom:1px solid var(--color-border);">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">How it works</span>
+        <h2>Three steps, every time</h2>
+      </div>
+      <div class="steps-row">
+        <div class="step-card reveal">
+          <div class="step-num">1</div>
+          <h4>Snap a photo</h4>
+          <p>Capture or upload an image of the item you're not sure about.</p>
+        </div>
+        <div class="step-card reveal">
+          <div class="step-num">2</div>
+          <h4>Get your answer</h4>
+          <p>See the category, confidence score, and exactly how to dispose of it.</p>
+        </div>
+        <div class="step-card reveal">
+          <div class="step-num">3</div>
+          <h4>Track your impact</h4>
+          <p>Log compostable items automatically and watch your stats grow.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT / BENEFITS -->
+  <section class="section">
+    <div class="container">
+      <div class="benefits-split">
+        <div class="reveal">
+          <span class="eyebrow">Why it matters</span>
+          <h2>Small sorting mistakes add up to contaminated compost and recycling</h2>
+          <p>Most households want to do the right thing — they just don't have a fast way to check. EcoSort puts that check in your pocket, so good habits actually stick.</p>
+          <ul class="benefit-list">
+            <li><svg class="check-icon" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Cut contamination in your recycling and compost bins</span></li>
+            <li><svg class="check-icon" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Build a daily sorting habit with streaks and rewards</span></li>
+            <li><svg class="check-icon" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>See your household's real environmental impact over time</span></li>
+            <li><svg class="check-icon" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Pick up practical composting skills as you go</span></li>
+          </ul>
+        </div>
+        <div class="card reveal" style="padding:var(--sp-7)">
+          <div class="grid grid-2 gap-4">
+            <div class="stat-card"><span class="stat-label">Avg. accuracy</span><span class="stat-value">94%</span></div>
+            <div class="stat-card"><span class="stat-label">Categories</span><span class="stat-value">4</span></div>
+            <div class="stat-card"><span class="stat-label">Avg. response</span><span class="stat-value">~3s</span></div>
+            <div class="stat-card"><span class="stat-label">Active users</span><span class="stat-value">1,284</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS BAND -->
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="stats-band reveal">
+        <div><span class="big-num">28,430</span><span class="big-lbl">items classified</span></div>
+        <div><span class="big-num">6,120 kg</span><span class="big-lbl">waste composted</span></div>
+        <div><span class="big-num">1,284</span><span class="big-lbl">households onboard</span></div>
+        <div><span class="big-num">94%</span><span class="big-lbl">avg. accuracy</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section">
+    <div class="container">
+      <div class="cta-band reveal">
+        <h2>Ready to sort smarter?</h2>
+        <p>Create a free account and classify your first item in under a minute.</p>
+        <a href="register.html" class="btn btn-primary btn-lg">Get Started Free</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="footer-brand">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M16 29C24.5 29 29 24 29 16.5C20.5 16.5 16 21.5 16 29Z" fill="#7FB069"/><path d="M16 29C7.5 29 3 24 3 16.5C11.5 16.5 16 21.5 16 29Z" fill="#3A6B35"/></svg>
+          EcoSort
+        </div>
+        <p>AI-powered waste classification and composting for households and small businesses.</p>
+        <div class="footer-social">
+          <a href="#" aria-label="Community forum"><svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M21 11.5a8.5 8.5 0 01-8.5 8.5 8.4 8.4 0 01-3.5-.75L3 21l1.9-5.7A8.4 8.4 0 013.5 11.5 8.5 8.5 0 0112 3a8.5 8.5 0 019 8.5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></a>
+          <a href="#" aria-label="Newsletter"><svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M3 6h18v12H3V6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 7l9 6 9-6" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></a>
+          <a href="#" aria-label="Global site"><svg viewBox="0 0 24 24" fill="none" width="16" height="16"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c2.5 2.5 2.5 15.5 0 18M12 3c-2.5 2.5-2.5 15.5 0 18" stroke="currentColor" stroke-width="1.6"/></svg></a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="dashboard.html">Dashboard</a></li>
+          <li><a href="classifier.html">Waste Classifier</a></li>
+          <li><a href="compost.html">Compost Tracker</a></li>
+          <li><a href="guide.html">Segregation Guide</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="learn.html">Learning Center</a></li>
+          <li><a href="rewards.html">Rewards</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="admin.html">Admin Panel</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <p>hello@ecosort.ai</p>
+        <ul>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Use</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year></span> EcoSort. All rights reserved.</span>
+      <span>Built for a 3-week hackathon.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/ui.js"></script>
+</body>
+</html>

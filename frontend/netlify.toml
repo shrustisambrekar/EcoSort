@@ -1,0 +1,32 @@
+# Netlify config for the EcoSort frontend (plain static HTML/CSS/JS,
+# no build step needed).
+#
+# Deploy: connect this repo on Netlify, set "Base directory" to `frontend`,
+# leave "Build command" empty, "Publish directory" to `frontend` (or `.`
+# if Base directory is already `frontend`). Netlify automatically serves
+# 404.html for unmatched paths — no redirect rule needed for that.
+#
+# IMPORTANT: before deploying, update API_BASE_URL near the top of
+# js/mockData.js to your deployed Render backend's URL — this is a plain
+# static site with no build step, so there's no environment-variable
+# injection; that one constant is the only thing that needs to change.
+
+[build]
+  publish = "."
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[headers]]
+  for = "/css/*"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"
+
+[[headers]]
+  for = "/js/*"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"

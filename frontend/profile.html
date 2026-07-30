@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile — EcoSort</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 29C24.5 29 29 24 29 16.5C20.5 16.5 16 21.5 16 29Z' fill='%237FB069'/%3E%3Cpath d='M16 29C7.5 29 3 24 3 16.5C11.5 16.5 16 21.5 16 29Z' fill='%233A6B35'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/variables.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/pages.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body data-page="profile">
+
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="brand">
+      <svg viewBox="0 0 32 32" fill="none"><path d="M16 29C24.5 29 29 24 29 16.5C20.5 16.5 16 21.5 16 29Z" fill="#7FB069"/><path d="M16 29C7.5 29 3 24 3 16.5C11.5 16.5 16 21.5 16 29Z" fill="#3A6B35"/></svg>
+      EcoSort
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html" data-page="home">Home</a></li>
+      <li><a href="dashboard.html" data-page="dashboard">Dashboard</a></li>
+      <li><a href="classifier.html" data-page="classifier">Classifier</a></li>
+      <li><a href="guide.html" data-page="guide">Guide</a></li>
+      <li><a href="compost.html" data-page="compost">Compost</a></li>
+      <li><a href="learn.html" data-page="learn">Learn</a></li>
+      <li><a href="rewards.html" data-page="rewards">Rewards</a></li>
+      <li><a href="profile.html" data-page="profile">Profile</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="profile.html" class="nav-avatar" id="nav-user-initials" title="User Profile">--</a>
+      <a href="index.html" id="logout-link" class="btn btn-ghost btn-sm">Log Out</a>
+    </div>
+    <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</nav>
+
+<main class="page-main">
+  <div class="container">
+
+    <!-- Profile Cover Banner -->
+    <div class="profile-banner-wrap">
+      <img id="profile-banner-img" src="" alt="Cover Banner" class="profile-banner-img" style="display:none">
+      <button class="profile-banner-edit-btn" onclick="openModal('modal-upload-banner')">
+        <svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M3 21h18M5 18l14-14M15 4l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Edit Cover Photo
+      </button>
+    </div>
+
+    <!-- Header Card -->
+    <div class="profile-card-header">
+      <div class="profile-header-inner">
+        <div class="profile-avatar-container">
+          <div id="profile-avatar-display" class="profile-avatar-img">--</div>
+          <button class="profile-avatar-upload-btn" onclick="openModal('modal-upload-avatar')" title="Upload Profile Picture">
+            <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="4" stroke="currentColor" stroke-width="2"/></svg>
+          </button>
+        </div>
+
+        <div class="profile-identity">
+          <div class="profile-title-row">
+            <h1 class="profile-name-text" id="profile-name">Loading...</h1>
+            <span class="profile-username-tag" id="profile-username">@username</span>
+            <span class="eco-level-badge" id="profile-level-badge">🌱 Level 1: Beginner</span>
+          </div>
+
+          <p class="profile-bio-text" id="profile-bio">Passionate about zero-waste living and sustainable composting.</p>
+
+          <div class="profile-meta-pills">
+            <span><svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M12 21s-8-7.5-8-12a8 8 0 1 1 16 0c0 4.5-8 12-8 12z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="9" r="2.5" stroke="currentColor" stroke-width="2"/></svg> <span id="profile-location">City, Country</span></span>
+            <span><svg viewBox="0 0 24 24" fill="none" width="14" height="14"><rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/><path d="M16 2v4M8 2v4M3 10h18" stroke="currentColor" stroke-width="2"/></svg> <span id="profile-joined">Joined 2026</span></span>
+            <span><svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke="currentColor" stroke-width="2"/><path d="M22 6l-10 7L2 6" stroke="currentColor" stroke-width="2"/></svg> <span id="profile-email">email@example.com</span></span>
+          </div>
+        </div>
+
+        <div class="profile-action-btns">
+          <button class="btn btn-primary" onclick="switchTab('edit')">Edit Profile</button>
+          <button class="btn btn-secondary" onclick="openModal('modal-change-password')">Security</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Stats Grid -->
+    <div class="profile-stat-grid">
+      <div class="stat-card-modern">
+        <div class="stat-icon-wrap">🌟</div>
+        <div>
+          <span class="stat-meta-val" id="stat-ecoscore">0</span>
+          <span class="stat-meta-lbl">Eco Score</span>
+        </div>
+      </div>
+      <div class="stat-card-modern">
+        <div class="stat-icon-wrap">🪙</div>
+        <div>
+          <span class="stat-meta-val" id="stat-ecopoints">0</span>
+          <span class="stat-meta-lbl">Eco Points / Coins</span>
+        </div>
+      </div>
+      <div class="stat-card-modern">
+        <div class="stat-icon-wrap">🔥</div>
+        <div>
+          <span class="stat-meta-val" id="stat-streak">0 days</span>
+          <span class="stat-meta-lbl">Current Streak</span>
+        </div>
+      </div>
+      <div class="stat-card-modern">
+        <div class="stat-icon-wrap">🌿</div>
+        <div>
+          <span class="stat-meta-val" id="stat-co2">0 kg</span>
+          <span class="stat-meta-lbl">CO₂ Carbon Saved</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="profile-nav-tabs">
+      <button class="profile-nav-tab active" data-tab="overview" onclick="switchTab('overview')">Overview & Analytics</button>
+      <button class="profile-nav-tab" data-tab="edit" onclick="switchTab('edit')">Edit Profile</button>
+      <button class="profile-nav-tab" data-tab="activity" onclick="switchTab('activity')">Activity Timeline</button>
+      <button class="profile-nav-tab" data-tab="achievements" onclick="switchTab('achievements')">Achievements</button>
+      <button class="profile-nav-tab" data-tab="rewards" onclick="switchTab('rewards')">Rewards</button>
+      <button class="profile-nav-tab" data-tab="security" onclick="switchTab('security')">Account & Security</button>
+      <button class="profile-nav-tab" data-tab="preferences" onclick="switchTab('preferences')">Preferences & Privacy</button>
+    </div>
+
+    <!-- TAB 1: OVERVIEW & ANALYTICS -->
+    <div data-panel="overview" style="display:block">
+      <div class="grid grid-2" style="margin-bottom:var(--sp-6)">
+        <div class="card">
+          <h4>About Me</h4>
+          <p class="text-muted" id="overview-bio-full">Loading profile bio...</p>
+          <hr style="border-top:1px solid var(--color-border);margin:var(--sp-4) 0">
+          <div class="grid grid-2" style="font-size:var(--fs-sm)">
+            <div><strong>Occupation:</strong> <span id="info-occupation">Not set</span></div>
+            <div><strong>Location:</strong> <span id="info-full-location">Not set</span></div>
+            <div><strong>Website:</strong> <span id="info-website">Not set</span></div>
+            <div><strong>Gender:</strong> <span id="info-gender">Not set</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4>Waste Category Distribution</h4>
+          <div style="height: 220px; position: relative;">
+            <canvas id="profile-waste-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-4" style="margin-bottom:var(--sp-6)">
+        <div class="card text-center">
+          <span class="eyebrow">Total Classified</span>
+          <h2 id="stat-total-classified" style="margin:var(--sp-2) 0">0</h2>
+          <span class="text-muted" style="font-size:var(--fs-xs)">Waste items snapped</span>
+        </div>
+        <div class="card text-center">
+          <span class="eyebrow">Compost Created</span>
+          <h2 id="stat-compost-total" style="margin:var(--sp-2) 0">0 kg</h2>
+          <span class="text-muted" style="font-size:var(--fs-xs)">Organic waste recycled</span>
+        </div>
+        <div class="card text-center">
+          <span class="eyebrow">Trees Saved</span>
+          <h2 id="stat-trees-saved" style="margin:var(--sp-2) 0">0</h2>
+          <span class="text-muted" style="font-size:var(--fs-xs)">Equivalence metric</span>
+        </div>
+        <div class="card text-center">
+          <span class="eyebrow">Daily Average</span>
+          <h2 id="stat-daily-avg" style="margin:var(--sp-2) 0">0</h2>
+          <span class="text-muted" style="font-size:var(--fs-xs)">Items logged / day</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: EDIT PROFILE -->
+    <div data-panel="edit" style="display:none">
+      <div class="card">
+        <h3 style="margin-bottom:var(--sp-5)">Edit Personal Information</h3>
+        <form id="edit-profile-full-form">
+          <div class="grid grid-2">
+            <div class="form-group">
+              <label class="form-label" for="edit-full-name">Full Name *</label>
+              <input class="form-control" type="text" id="edit-full-name" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="edit-username">Username *</label>
+              <input class="form-control" type="text" id="edit-username" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="edit-bio">Bio / Headline</label>
+            <textarea class="form-control" id="edit-bio" rows="3" placeholder="Tell the EcoSort community about your sustainability goals..."></textarea>
+          </div>
+
+          <div class="grid grid-3">
+            <div class="form-group">
+              <label class="form-label" for="edit-phone">Mobile Number</label>
+              <input class="form-control" type="tel" id="edit-phone" placeholder="+1 (555) 000-0000">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="edit-gender">Gender</label>
+              <select class="form-control" id="edit-gender">
+                <option value="">Prefer not to say</option>
+                <option value="Female">Female</option>
+                <option value="Male">Male</option>
+                <option value="Non-binary">Non-binary</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="edit-dob">Date of Birth</label>
+              <input class="form-control" type="date" id="edit-dob">
+            </div>
+          </div>
+
+          <div class="grid grid-3">
+            <div class="form-group">
+              <label class="form-label" for="edit-country">Country</label>
+              <input class="form-control" type="text" id="edit-country" placeholder="e.g. United States">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="edit-state">State / Province</label>
+              <input class="form-control" type="text" id="edit-state" placeholder="e.g. California">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="edit-city">City</label>
+              <input class="form-control" type="text" id="edit-city" placeholder="e.g. San Francisco">
+            </div>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="form-group">
+              <label class="form-label" for="edit-address">Street Address</label>
+              <input class="form-control" type="text" id="edit-address" placeholder="123 Green Way">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="edit-occupation">Occupation</label>
+              <input class="form-control" type="text" id="edit-occupation" placeholder="e.g. Environmental Engineer">
+            </div>
+          </div>
+
+          <h4 style="margin:var(--sp-5) 0 var(--sp-3)">Website & Social Profiles</h4>
+          <div class="grid grid-4">
+            <div class="form-group">
+              <label class="form-label" for="edit-website">Website URL</label>
+              <input class="form-control" type="url" id="edit-website" placeholder="https://example.com">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="edit-github">GitHub Profile</label>
+              <input class="form-control" type="text" id="edit-github" placeholder="github.com/username">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="edit-linkedin">LinkedIn Profile</label>
+              <input class="form-control" type="text" id="edit-linkedin" placeholder="linkedin.com/in/username">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="edit-instagram">Instagram Handle</label>
+              <input class="form-control" type="text" id="edit-instagram" placeholder="@username">
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg" style="margin-top:var(--sp-4)">Save Profile Changes</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- TAB 3: ACTIVITY TIMELINE -->
+    <div data-panel="activity" style="display:none">
+      <div class="card">
+        <h3 style="margin-bottom:var(--sp-5)">Activity Timeline</h3>
+        <ul class="timeline-list" id="activity-timeline-container">
+          <li class="timeline-item">
+            <div class="timeline-icon">🌱</div>
+            <div class="timeline-content">
+              <strong>Account Setup Complete</strong>
+              <p class="text-muted" style="margin:0;font-size:var(--fs-xs)">Joined the EcoSort sustainable waste management community.</p>
+              <div class="timeline-time">Recently</div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- TAB 4: ACHIEVEMENTS -->
+    <div data-panel="achievements" style="display:none">
+      <div class="card">
+        <h3 style="margin-bottom:var(--sp-2)">Achievements & Badges</h3>
+        <p class="text-muted" style="margin-bottom:var(--sp-5)">Complete waste sorting milestones to unlock badges!</p>
+        <div class="badge-grid" id="achievements-badge-grid">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: REWARDS -->
+    <div data-panel="rewards" style="display:none">
+      <div class="points-banner">
+        <div>
+          <span class="eyebrow" style="color:var(--color-char-muted)">Available Coin Balance</span>
+          <div class="points-num" id="rewards-balance-num">0 Eco Coins</div>
+          <p style="margin:0;font-size:var(--fs-xs)">Earn coins every time you classify items or log compost entries.</p>
+        </div>
+        <a href="rewards.html" class="btn btn-primary">Redeem Vouchers</a>
+      </div>
+
+      <div class="card">
+        <h4>Recent Reward History</h4>
+        <p class="text-muted">You have 0 redeemed reward vouchers so far.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: SECURITY & ACCOUNT -->
+    <div data-panel="security" style="display:none">
+      <div class="grid grid-2" style="margin-bottom:var(--sp-6)">
+        <div class="card">
+          <h4>Account Credentials</h4>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input class="form-control" type="text" id="sec-email-display" readonly>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="openModal('modal-change-password')">Change Password</button>
+        </div>
+
+        <div class="card">
+          <h4>Two-Factor Authentication (2FA)</h4>
+          <p class="text-muted" style="font-size:var(--fs-sm)">Add an extra layer of security to your EcoSort account.</p>
+          <div class="toggle-switch-row">
+            <div>
+              <strong>Enable 2FA Authenticator</strong>
+              <div class="text-muted" style="font-size:var(--fs-xs)">Use Google Authenticator or Authy</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggle-2fa">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--sp-4)">
+          <h4 style="margin:0">Active Login Sessions</h4>
+          <button class="btn btn-ghost btn-sm" onclick="handleLogoutAllSessions()">Logout All Devices</button>
+        </div>
+        <div class="result-row">
+          <div>
+            <strong>Chrome on Windows 11 (Current Session)</strong>
+            <div class="text-muted" style="font-size:var(--fs-xs)">IP: 127.0.0.1 • Active Now</div>
+          </div>
+          <span class="badge badge-success">Active</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 7: PREFERENCES & PRIVACY -->
+    <div data-panel="preferences" style="display:none">
+      <div class="grid grid-2">
+        <div class="card">
+          <h4>Notification Preferences</h4>
+          <div class="toggle-switch-row">
+            <div>
+              <strong>Email Notifications</strong>
+              <div class="text-muted" style="font-size:var(--fs-xs)">Receive updates on your account</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="pref-email" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="toggle-switch-row">
+            <div>
+              <strong>Reward Alerts</strong>
+              <div class="text-muted" style="font-size:var(--fs-xs)">Get notified when you unlock new badges</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="pref-rewards" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="toggle-switch-row">
+            <div>
+              <strong>Daily Sorting Reminders</strong>
+              <div class="text-muted" style="font-size:var(--fs-xs)">Keep your streak alive with gentle reminders</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="pref-reminders" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <button class="btn btn-primary btn-sm" style="margin-top:var(--sp-4)" onclick="savePreferences()">Save Notification Settings</button>
+        </div>
+
+        <div class="card">
+          <h4>Privacy Settings</h4>
+          <div class="toggle-switch-row">
+            <div>
+              <strong>Public Profile</strong>
+              <div class="text-muted" style="font-size:var(--fs-xs)">Allow other users to see your stats on leaderboard</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="priv-public" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="toggle-switch-row">
+            <div>
+              <strong>Hide Email Address</strong>
+              <div class="text-muted" style="font-size:var(--fs-xs)">Keep email private from public profile</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="priv-email">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <button class="btn btn-primary btn-sm" style="margin-top:var(--sp-4)" onclick="savePrivacy()">Save Privacy Settings</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- Modal: Upload Avatar Photo -->
+<div class="modal-overlay" id="modal-upload-avatar">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 style="margin:0">Upload Profile Photo</h3>
+      <button class="modal-close" onclick="closeModal('modal-upload-avatar')" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <form id="form-upload-avatar">
+      <div class="upload-zone" id="avatar-drop-zone" onclick="document.getElementById('file-input-avatar').click()">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <p><strong>Click to browse</strong> or drag & drop photo here</p>
+        <span class="text-muted" style="font-size:var(--fs-xs)">Supports PNG, JPG, WEBP (Max 5MB)</span>
+        <input type="file" id="file-input-avatar" accept="image/*" style="display:none">
+      </div>
+      <div class="upload-preview" id="avatar-preview-wrap">
+        <img id="avatar-preview-img" src="" alt="Preview">
+      </div>
+      <div style="display:flex;gap:var(--sp-3);margin-top:var(--sp-4)">
+        <button type="submit" class="btn btn-primary" style="flex:1">Upload Photo</button>
+        <button type="button" class="btn btn-ghost" onclick="handleRemoveAvatar()">Remove Current Photo</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Upload Cover Banner -->
+<div class="modal-overlay" id="modal-upload-banner">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 style="margin:0">Upload Cover Banner</h3>
+      <button class="modal-close" onclick="closeModal('modal-upload-banner')" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <form id="form-upload-banner">
+      <div class="upload-zone" id="banner-drop-zone" onclick="document.getElementById('file-input-banner').click()">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <p><strong>Click to browse</strong> or drag & drop banner image</p>
+        <span class="text-muted" style="font-size:var(--fs-xs)">Supports PNG, JPG, WEBP (Max 5MB)</span>
+        <input type="file" id="file-input-banner" accept="image/*" style="display:none">
+      </div>
+      <div class="upload-preview" id="banner-preview-wrap">
+        <img id="banner-preview-img" src="" alt="Banner Preview">
+      </div>
+      <div style="display:flex;gap:var(--sp-3);margin-top:var(--sp-4)">
+        <button type="submit" class="btn btn-primary" style="flex:1">Upload Banner</button>
+        <button type="button" class="btn btn-ghost" onclick="handleRemoveBanner()">Remove Banner</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Change Password -->
+<div class="modal-overlay" id="modal-change-password">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 style="margin:0">Change Password</h3>
+      <button class="modal-close" onclick="closeModal('modal-change-password')" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <form id="form-change-password">
+      <div class="form-group">
+        <label class="form-label" for="pass-old">Current Password *</label>
+        <input class="form-control" type="password" id="pass-old" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="pass-new">New Password *</label>
+        <input class="form-control" type="password" id="pass-new" minlength="6" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="pass-confirm">Confirm New Password *</label>
+        <input class="form-control" type="password" id="pass-confirm" minlength="6" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Update Password</button>
+    </form>
+  </div>
+</div>
+
+<footer class="site-footer" style="margin-top:var(--sp-8)">
+  <div class="container footer-bottom" style="border-top:none;padding-top:0">
+    <span>© <span data-year></span> EcoSort. All rights reserved.</span>
+  </div>
+</footer>
+
+<script src="js/ui.js"></script>
+<script src="js/mockData.js"></script>
+<script src="js/pages/profile.js"></script>
+</body>
+</html>

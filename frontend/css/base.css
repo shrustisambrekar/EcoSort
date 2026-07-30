@@ -1,0 +1,169 @@
+/* ============================================================
+   BASE — reset, typography, utilities
+   ============================================================ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  line-height: 1.6;
+  color: var(--color-char);
+  background: var(--color-bone);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.15;
+  margin: 0 0 var(--sp-3);
+  color: var(--color-char);
+  letter-spacing: -0.01em;
+}
+
+h1 { font-size: var(--fs-4xl); }
+h2 { font-size: var(--fs-2xl); }
+h3 { font-size: var(--fs-lg); }
+h4 { font-size: var(--fs-md); }
+
+p { margin: 0 0 var(--sp-3); color: var(--color-char-muted); }
+
+a { color: var(--color-moss); text-decoration: none; }
+a:hover { color: var(--color-moss-dark); }
+
+img, svg { max-width: 100%; display: block; }
+
+ul, ol { padding-left: 1.25em; }
+
+button { font-family: inherit; cursor: pointer; }
+
+/* ---- Focus visibility (accessibility) ---- */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--color-moss);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ---- Layout helpers ---- */
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--sp-5);
+}
+
+.page-main {
+  min-height: calc(100vh - var(--nav-height));
+  padding: var(--sp-7) 0 var(--sp-9);
+}
+
+.section { padding: var(--sp-9) 0; }
+
+.grid { display: grid; gap: var(--sp-5); }
+.flex { display: flex; }
+.flex-center { display: flex; align-items: center; justify-content: center; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; }
+.flex-wrap { flex-wrap: wrap; }
+.gap-2 { gap: var(--sp-2); }
+.gap-3 { gap: var(--sp-3); }
+.gap-4 { gap: var(--sp-4); }
+
+.text-center { text-align: center; }
+.text-muted { color: var(--color-char-muted); }
+.text-sm { font-size: var(--fs-sm); }
+.mono { font-family: var(--font-mono); }
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-moss);
+  background: var(--color-sprout-pale);
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--radius-full);
+  margin-bottom: var(--sp-4);
+}
+
+/* ---- Signature device: soil-horizon divider ----
+   A cross-section of stacked earth tones used as a section
+   divider throughout the site — a nod to the compost layers
+   the product itself is organized around. */
+.horizon-divider {
+  height: 14px;
+  width: 100%;
+  background: linear-gradient(
+    to bottom,
+    var(--color-sprout-pale) 0%,
+    var(--color-sprout-pale) 30%,
+    var(--color-soil-pale) 30%,
+    var(--color-soil-pale) 62%,
+    var(--color-soil) 62%,
+    var(--color-soil) 100%
+  );
+  border-radius: var(--radius-full);
+  opacity: 0.9;
+}
+
+/* ---- Scroll-reveal ---- */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ---- Leaf spinner (replaces generic circular spinner) ---- */
+.leaf-spinner {
+  width: 40px;
+  height: 40px;
+  display: inline-block;
+  animation: leaf-grow 1.4s var(--ease-out) infinite;
+  transform-origin: bottom center;
+}
+@keyframes leaf-grow {
+  0% { transform: scale(0.75) rotate(-6deg); opacity: 0.6; }
+  50% { transform: scale(1) rotate(3deg); opacity: 1; }
+  100% { transform: scale(0.75) rotate(-6deg); opacity: 0.6; }
+}
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-7) var(--sp-4);
+  color: var(--color-char-muted);
+  font-size: var(--fs-sm);
+}
+
+/* ---- Scrollbar (subtle) ---- */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--color-bone); }
+::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: var(--radius-full); }
+::-webkit-scrollbar-thumb:hover { background: var(--color-char-faint); }

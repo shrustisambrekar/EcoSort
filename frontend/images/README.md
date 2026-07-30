@@ -1,0 +1,1 @@
+Place photographic/illustrative image assets here (e.g. hero backgrounds, article thumbnails) when available. The current build uses inline SVG in place of raster images so the site runs with zero external image dependencies.

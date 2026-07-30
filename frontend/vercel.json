@@ -1,0 +1,19 @@
+{
+  "//": "Alternative to netlify.toml if you deploy to Vercel instead. Import this repo on Vercel, set the project root to `frontend`, and leave the framework preset as 'Other' (no build step for a plain static site). Remember to update API_BASE_URL in js/mockData.js to your deployed Render backend URL before deploying — see the note in netlify.toml for why.",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    },
+    {
+      "source": "/(css|js)/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    }
+  ]
+}

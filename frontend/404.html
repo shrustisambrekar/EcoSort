@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Page Not Found — EcoSort</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 29C24.5 29 29 24 29 16.5C20.5 16.5 16 21.5 16 29Z' fill='%237FB069'/%3E%3Cpath d='M16 29C7.5 29 3 24 3 16.5C11.5 16.5 16 21.5 16 29Z' fill='%233A6B35'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/variables.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/pages.css">
+</head>
+<body data-page="404">
+
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="brand">
+      <svg viewBox="0 0 32 32" fill="none"><path d="M16 29C24.5 29 29 24 29 16.5C20.5 16.5 16 21.5 16 29Z" fill="#7FB069"/><path d="M16 29C7.5 29 3 24 3 16.5C11.5 16.5 16 21.5 16 29Z" fill="#3A6B35"/></svg>
+      EcoSort
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html" data-page="home">Home</a></li>
+      <li><a href="dashboard.html" data-page="dashboard">Dashboard</a></li>
+      <li><a href="classifier.html" data-page="classifier">Classifier</a></li>
+      <li><a href="guide.html" data-page="guide">Guide</a></li>
+      <li><a href="compost.html" data-page="compost">Compost</a></li>
+      <li><a href="learn.html" data-page="learn">Learn</a></li>
+      <li><a href="rewards.html" data-page="rewards">Rewards</a></li>
+      <li><a href="profile.html" data-page="profile">Profile</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="login.html" class="btn btn-ghost btn-sm">Log In</a>
+      <a href="register.html" class="btn btn-primary btn-sm">Get Started</a>
+    </div>
+    <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</nav>
+
+<main class="error-page">
+  <svg viewBox="0 0 200 200" fill="none">
+    <circle cx="100" cy="100" r="90" fill="#E8F2E1"/>
+    <path d="M100 150V90M100 90c0-24 20-44 44-44 0 24-20 44-44 44zM100 90c0-24-20-44-44-44 0 24 20 44 44 44z" stroke="#3A6B35" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M70 150h60" stroke="#8B6F47" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+  <span class="error-code">404</span>
+  <h2>This bin is empty</h2>
+  <p class="text-muted">The page you're looking for got sorted somewhere else — or never existed. Let's get you back on track.</p>
+  <a href="index.html" class="btn btn-primary btn-lg" style="margin-top:var(--sp-5)">Back to Home</a>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-bottom" style="border-top:none;padding-top:0">
+    <span>© <span data-year></span> EcoSort. All rights reserved.</span>
+  </div>
+</footer>
+
+<script src="js/ui.js"></script>
+</body>
+</html>

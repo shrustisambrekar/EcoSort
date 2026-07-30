@@ -1,0 +1,48 @@
+# Render blueprint — https://render.com/docs/blueprint-spec
+# Connect this repo on Render and it will read this file automatically
+# ("New +" -> "Blueprint"), or configure a Web Service manually using the
+# same build/start commands and env vars listed below.
+
+services:
+  - type: web
+    name: ecosort-ai-backend
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn -w 2 -b 0.0.0.0:$PORT app:app
+    healthCheckPath: /api/health
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXP_HOURS
+        value: "24"
+      - key: SUPABASE_URL
+        sync: false   # set manually in the Render dashboard — see DEPLOYMENT_GUIDE.md
+      - key: SUPABASE_KEY
+        sync: false   # set manually — this is your service_role key, never commit it
+      - key: UPLOAD_FOLDER
+        value: uploads
+      - key: CORS_ORIGINS
+        sync: false   # set to your deployed frontend URL once you have it, e.g. https://ecosort-ai.netlify.app
+      - key: FLASK_DEBUG
+        value: "False"
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+
+# Notes:
+# - `plan: free` spins down after inactivity on Render's free tier, so the
+#   first request after idle time will be slow (cold start) — expected,
+#   not a bug. Upgrade the plan if that matters for your demo.
+# - Render's free tier has an ephemeral filesystem: files saved to
+#   `uploads/` (including AI classifier photos) do NOT persist across
+#   deploys/restarts. Fine for a hackathon demo; for anything longer-lived,
+#   move file storage to Supabase Storage or S3 — see AI_SETUP.md /
+#   services/file_service.py for where that swap would happen.
+# - tensorflow-cpu is a large dependency; Render's free build minutes/disk
+#   can be tight. If the build times out or runs out of space, dropping
+#   tensorflow-cpu from requirements.txt (removing real AI inference,
+#   falling back to the heuristic classifier) is a valid fallback for a
+#   demo deployment — see AI_SETUP.md.

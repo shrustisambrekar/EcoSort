@@ -1,0 +1,14 @@
+Flask==3.1.3
+Werkzeug==3.1.7
+supabase==2.31.0
+PyJWT>=2.12.0
+python-dotenv==1.2.2
+Pillow==12.1.1
+gunicorn==23.0.0
+
+# --- Phase 4: AI classifier ---
+# CPU-only build — much smaller download than `tensorflow`, and plenty
+# fast enough for single-image inference. Swap for `tensorflow` (GPU
+# support) if you have a CUDA-capable GPU and want faster training.
+tensorflow-cpu==2.21.0
+numpy==2.4.4
