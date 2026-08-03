@@ -19,39 +19,17 @@
 // deploy where you'd rather not hand-edit shipped JS per environment).
 const API_BASE_URL = window.ECOSORT_API_BASE_URL || "http://localhost:5000";
 
-const TOKEN_KEY = "ecosort_token";
-const USER_KEY = "ecosort_user";
-
-// Pages that don't require a session — a 401 on these should never
-// trigger a redirect-to-login (most importantly: login.html itself,
-// where a 401 just means "wrong password", not "you got logged out").
 const PUBLIC_PAGES = ["home", "login", "register", "404"];
-
-function getToken() {
-  return localStorage.getItem(TOKEN_KEY);
-}
-
-function setSession(token, user) {
-  if (token) localStorage.setItem(TOKEN_KEY, token);
-  if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
-}
-
-function clearSession() {
-  localStorage.removeItem(TOKEN_KEY);
-  localStorage.removeItem(USER_KEY);
-}
 
 let _serverUnreachableToastShown = false;
 
 /**
  * Thin fetch() wrapper: attaches the bearer token, sends JSON or
- * FormData bodies correctly, and always resolves to the backend's
- * {status, message, data, errors} envelope — even on network failure —
- * so callers never need a try/catch just to read res.status.
+ * FormData bodies correctly, and resolves to the backend's response envelope.
  */
 async function apiFetch(path, { method = "GET", body = null, isFormData = false } = {}) {
   const headers = {};
-  const token = getToken();
+  const token = typeof getToken === "function" ? getToken() : localStorage.getItem("ecosort_token");
   if (token) headers["Authorization"] = `Bearer ${token}`;
   if (!isFormData && body) headers["Content-Type"] = "application/json";
 
@@ -63,10 +41,6 @@ async function apiFetch(path, { method = "GET", body = null, isFormData = false 
       body: body ? (isFormData ? body : JSON.stringify(body)) : undefined,
     });
   } catch (networkErr) {
-    // Phase 5: previously this only returned the error envelope, so a page
-    // whose fetch failed just silently rendered empty/zeroed data with no
-    // indication of why. One toast per page load is enough signal without
-    // spamming if several calls on the same page all fail together.
     if (!_serverUnreachableToastShown && typeof showToast === "function") {
       _serverUnreachableToastShown = true;
       showToast("Could not reach the server. Is the backend running?", "error");
@@ -83,10 +57,23 @@ async function apiFetch(path, { method = "GET", body = null, isFormData = false 
 
   const isAuthEndpoint = path.startsWith("/api/auth/");
   if (res.status === 401 && !isAuthEndpoint) {
-    clearSession();
-    const currentPage = document.body.dataset.page;
+    if (typeof clearSession === "function") clearSession();
+    const currentPage = document.body ? document.body.dataset.page : "";
     if (!PUBLIC_PAGES.includes(currentPage)) {
-      window.location.href = "login.html";
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, "", "login.html");
+      }
+      window.location.replace("login.html");
+    }
+  }
+
+  if (res.status === 403) {
+    const currentPage = document.body ? document.body.dataset.page : "";
+    if (currentPage === "admin") {
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, "", "dashboard.html");
+      }
+      window.location.replace("dashboard.html");
     }
   }
 
@@ -157,7 +144,50 @@ async function uploadWasteImage(file) {
       description: classifyRes.message || "Classification failed", disposalRecommendation: "", compostable: false,
     };
   }
-  return classifyRes.data;
+  let data = classifyRes.data || {};
+  const recFallback = typeof getClientRecommendation === "function" ? getClientRecommendation(data.label || data.detailedCategory || data.category) : {};
+
+  return {
+    id: data.id || null,
+    label: data.label || data.detailedCategory || recFallback.label || "Unknown Item",
+    category: data.category || recFallback.category || "Unknown",
+    type: data.type || recFallback.coarse_type || "landfill",
+    confidence: data.confidence !== undefined ? data.confidence : 75,
+    compostable: data.compostable !== undefined ? data.compostable : (recFallback.compostable || false),
+    disposal_bin: data.disposal_bin || recFallback.disposal_bin || "General Waste Bin",
+    disposal_summary: data.disposal_summary || recFallback.disposal_summary || "Dispose of item properly according to local rules.",
+    disposal_icon: data.disposal_icon || recFallback.disposal_icon || "⚫",
+    badge_icon: data.badge_icon || recFallback.badge_icon || "♻",
+    badge_color: data.badge_color || recFallback.badge_color || "#3b82f6",
+    instructions: (data.instructions && data.instructions.length) ? data.instructions : (recFallback.instructions || ["Dispose of in designated waste bin"]),
+    avoid: (data.avoid && data.avoid.length) ? data.avoid : (recFallback.avoid || ["Do not litter"]),
+    environmental_tip: data.environmental_tip || recFallback.environmental_tip || "Proper waste management protects local ecosystems.",
+    decomposition_time: data.decomposition_time || data.estimatedCompostTime || recFallback.decomposition_time || "Varies",
+    recycling_tips: (data.recycling_tips && data.recycling_tips.length) ? data.recycling_tips : (recFallback.recycling_tips || []),
+    eco_fact: data.eco_fact || recFallback.eco_fact || "Recycling helps reduce greenhouse gas emissions.",
+    facts_pool: data.facts_pool || recFallback.facts_pool || [],
+    disposal: (function() {
+      if (data.disposal && data.disposal.where) return data.disposal;
+      if (typeof getDisposalGuide === 'function') {
+        const cat = data.category || recFallback.category || "Unknown";
+        const lbl = data.label || data.detailedCategory || recFallback.label || "Unknown Item";
+        const guide = getDisposalGuide(cat, lbl);
+        return {
+          where: guide.where || data.disposal_bin || "General Waste Bin",
+          do: guide.do || "Rinse and place into designated bin.",
+          avoid: guide.avoid || "Do not litter or burn.",
+          impact: guide.impact || "Proper disposal conserves resources and reduces pollution."
+        };
+      }
+      return data.disposal || recFallback.disposal || {
+        where: data.disposal_bin || "General Waste Bin",
+        do: "Rinse and place into designated bin.",
+        avoid: "Do not litter or burn.",
+        impact: "Proper disposal conserves resources and reduces pollution."
+      };
+    })(),
+    imageUrl: data.imageUrl || ""
+  };
 }
 
 /* ============================================================
@@ -238,137 +268,9 @@ async function fetchArticles() {
 // GET /api/profile
 async function fetchCurrentUser() {
   const res = await apiFetch("/api/profile");
-  if (res.status === "success" && res.data) return res.data;
-
-  // Cached session user fallback
-  const localUserStr = localStorage.getItem("ecosort_user");
-  if (localUserStr) {
-    try {
-      const u = JSON.parse(localUserStr);
-      if (u && (u.name || u.email)) {
-        return {
-          id: u.id || "local-user",
-          name: u.name || "Eco Member",
-          username: u.username || (u.name ? u.name.toLowerCase().replace(/\s+/g, "_") : "eco_member"),
-          email: u.email || "user@ecosort.org",
-          location: u.location || "San Francisco, CA",
-          joined: u.joined || u.created_at || "2026-01-15T00:00:00Z",
-          ecoScore: u.ecoPoints || 250,
-          ecoPoints: u.ecoPoints || 250,
-          coins: u.ecoPoints || 250,
-          streakDays: u.streakDays || 7,
-          ecoLevel: { level: 3, title: "Waste Warrior", badge: "♻️" },
-          bio: "Passionate about zero-waste living and sustainable composting.",
-          stats: { totalClassified: 24, organicCount: 14, plasticCount: 6, metalCount: 2, glassCount: 2, compostCreatedKg: 18.5, treesSaved: 2.1, carbonSavedKg: 51.0, co2ReductionKg: 91.8, dailyAverage: 3.2 }
-        };
-      }
-    } catch(e) {}
-  }
-
-  // Fallback demo user so page NEVER breaks or shows 0 / Invalid Date
-  return {
-    id: "guest",
-    name: "Ananya Rao",
-    username: "ananya_eco",
-    email: "ananya@ecosort.org",
-    location: "San Francisco, CA",
-    joined: "2026-01-15T00:00:00Z",
-    ecoScore: 350,
-    ecoPoints: 350,
-    coins: 350,
-    streakDays: 12,
-    ecoLevel: { level: 3, title: "Waste Warrior", badge: "♻️" },
-    bio: "Passionate about zero-waste living, urban gardening, and sustainable composting.",
-    stats: { totalClassified: 28, organicCount: 16, plasticCount: 8, metalCount: 2, glassCount: 2, compostCreatedKg: 24.5, treesSaved: 2.8, carbonSavedKg: 68.2, co2ReductionKg: 122.7, dailyAverage: 3.5 },
-    achievements: [
-      { id: "a1", title: "Beginner Recycler", desc: "Logged your first classified waste item", icon: "🌱", unlocked: true },
-      { id: "a2", title: "Waste Warrior", desc: "Classified 10 waste items correctly", icon: "♻️", unlocked: true },
-      { id: "a3", title: "Earth Saver", desc: "Log 5kg of organic compost", icon: "🌍", unlocked: true },
-      { id: "a4", title: "30 Day Streak", desc: "Maintained a 30-day sorting streak", icon: "🔥", unlocked: false },
-      { id: "a5", title: "Eco Champion", desc: "Earn 1,000 Eco Points", icon: "🏆", unlocked: false }
-    ],
-    preferences: { email_notifications: true, reward_notifications: true, reminders: true },
-    privacySettings: { public_profile: true, hide_email: false }
-  };
+  if (res.status === "success") return res.data;
+  return { name: "", email: "", location: "", joined: "", ecoScore: 0, ecoPoints: 0, streakDays: 0 };
 }
-
-// PUT /api/profile
-async function updateUserProfile(profileData) {
-  const res = await apiFetch("/api/profile", {
-    method: "PUT",
-    body: JSON.stringify(profileData),
-  });
-  return res;
-}
-
-// POST /api/profile/photo
-async function uploadProfilePhoto(formData) {
-  const token = getToken();
-  const headers = {};
-  if (token) headers["Authorization"] = `Bearer ${token}`;
-  
-  const res = await fetch(`${API_BASE_URL}/api/profile/photo`, {
-    method: "POST",
-    headers,
-    body: formData
-  });
-  return await res.json();
-}
-
-// DELETE /api/profile/photo
-async function deleteProfilePhoto() {
-  return await apiFetch("/api/profile/photo", { method: "DELETE" });
-}
-
-// POST /api/profile/banner
-async function uploadProfileBanner(formData) {
-  const token = getToken();
-  const headers = {};
-  if (token) headers["Authorization"] = `Bearer ${token}`;
-
-  const res = await fetch(`${API_BASE_URL}/api/profile/banner`, {
-    method: "POST",
-    headers,
-    body: formData
-  });
-  return await res.json();
-}
-
-// DELETE /api/profile/banner
-async function deleteProfileBanner() {
-  return await apiFetch("/api/profile/banner", { method: "DELETE" });
-}
-
-// GET /api/profile/activity
-async function fetchActivityTimeline() {
-  const res = await apiFetch("/api/profile/activity");
-  return res.status === "success" ? res.data : [];
-}
-
-// PUT /api/profile/preferences
-async function updateNotificationPreferences(prefs) {
-  return await apiFetch("/api/profile/preferences", {
-    method: "PUT",
-    body: JSON.stringify(prefs)
-  });
-}
-
-// PUT /api/profile/privacy
-async function updatePrivacySettings(privacy) {
-  return await apiFetch("/api/profile/privacy", {
-    method: "PUT",
-    body: JSON.stringify(privacy)
-  });
-}
-
-// PUT /api/profile/security/password
-async function changeUserPassword(passwords) {
-  return await apiFetch("/api/profile/security/password", {
-    method: "PUT",
-    body: JSON.stringify(passwords)
-  });
-}
-
 
 /* ============================================================
    ADMIN
@@ -401,4 +303,38 @@ async function fetchAdminArticles() {
 async function updateUserStatus(id, status) {
   const res = await apiFetch(`/api/admin/users/${id}`, { method: "PATCH", body: { status } });
   return { success: res.status === "success" };
+}
+
+// POST /api/admin/education (Phase 5: wires up the admin "Add Article"
+// button, which previously just showed a placeholder toast)
+async function createArticle(fields) {
+  const res = await apiFetch("/api/admin/education", { method: "POST", body: fields });
+  return { success: res.status === "success", article: res.data, message: res.message };
+}
+
+// PUT /api/admin/education/:id
+async function updateArticle(id, fields) {
+  const res = await apiFetch(`/api/admin/education/${id}`, { method: "PUT", body: fields });
+  return { success: res.status === "success", article: res.data, message: res.message };
+}
+
+// DELETE /api/admin/education/:id
+async function deleteArticle(id) {
+  const res = await apiFetch(`/api/admin/education/${id}`, { method: "DELETE" });
+  return { success: res.status === "success", message: res.message };
+}
+
+// POST /api/admin/categories (Phase 5: wires up the admin "Add Category"
+// button; the backend rejects a type that's already in use, since the
+// four waste-category types are a fixed set)
+async function createCategory(fields) {
+  const res = await apiFetch("/api/admin/categories", { method: "POST", body: fields });
+  return { success: res.status === "success", category: res.data, message: res.message };
+}
+
+// PUT /api/admin/categories/:id — name/description/instructions/examples
+// only; `type` is immutable once created (see admin_controller.py).
+async function updateCategory(id, fields) {
+  const res = await apiFetch(`/api/admin/categories/${id}`, { method: "PUT", body: fields });
+  return { success: res.status === "success", category: res.data, message: res.message };
 }

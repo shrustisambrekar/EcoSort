@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const data = await fetchDashboardData();
   renderStatCards(data);
   renderWeeklyActivityChart('weeklyChart', data.weeklyLabels, data.weeklyActivity);
-  renderCategoryDoughnut('categoryChart', data.categoryBreakdown.labels, data.categoryBreakdown.values);
+  renderWasteDistributionChart('categoryChart', data.categoryBreakdown.labels, data.categoryBreakdown.values);
   renderRecentActivity(data.recentActivity);
 });
 

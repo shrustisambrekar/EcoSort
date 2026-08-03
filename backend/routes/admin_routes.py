@@ -52,3 +52,15 @@ def delete_article(article_id):
 @admin_required
 def list_categories():
     return admin_controller.list_categories_admin()
+
+
+@admin_bp.route("/categories", methods=["POST"])
+@admin_required
+def create_category():
+    return admin_controller.create_category(request.get_json(silent=True) or {})
+
+
+@admin_bp.route("/categories/<category_id>", methods=["PUT"])
+@admin_required
+def update_category(category_id):
+    return admin_controller.update_category(category_id, request.get_json(silent=True) or {})

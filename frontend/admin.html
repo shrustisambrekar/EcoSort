@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin Panel — EcoSort</title>
+<title>Admin Panel — EcoSort AI</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 29C24.5 29 29 24 29 16.5C20.5 16.5 16 21.5 16 29Z' fill='%237FB069'/%3E%3Cpath d='M16 29C7.5 29 3 24 3 16.5C11.5 16.5 16 21.5 16 29Z' fill='%233A6B35'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -12,6 +12,31 @@
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/components.css">
 <link rel="stylesheet" href="css/pages.css">
+<script>
+  (function() {
+    const saved = localStorage.getItem('theme') || localStorage.getItem('ecosort_theme');
+    const isDark = saved ? saved === 'dark' : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    if (isDark) document.documentElement.classList.add('dark');
+  })();
+</script>
+<script src="js/theme.js"></script>
+<script src="js/auth.js"></script>
+<script>
+  if (!isLoggedIn()) {
+    document.documentElement.style.display = 'none';
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, '', 'login.html');
+    }
+    window.location.replace('login.html');
+  } else if (!isAdmin()) {
+    document.documentElement.style.display = 'none';
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, '', 'dashboard.html');
+    }
+    window.location.replace('dashboard.html');
+  }
+</script>
 </head>
 <body data-page="admin">
 
@@ -19,7 +44,7 @@
   <div class="navbar-inner">
     <a href="index.html" class="brand">
       <svg viewBox="0 0 32 32" fill="none"><path d="M16 29C24.5 29 29 24 29 16.5C20.5 16.5 16 21.5 16 29Z" fill="#7FB069"/><path d="M16 29C7.5 29 3 24 3 16.5C11.5 16.5 16 21.5 16 29Z" fill="#3A6B35"/></svg>
-      EcoSort
+      EcoSort AI
     </a>
     <ul class="nav-links">
       <li><a href="index.html" data-page="home">Home</a></li>
@@ -32,9 +57,10 @@
       <li><a href="profile.html" data-page="profile">Profile</a></li>
     </ul>
     <div class="nav-actions">
+      <button type="button" id="theme-toggle" class="theme-toggle-btn" data-theme-toggle aria-label="Toggle Theme"><span class="theme-toggle-icon">🌙</span><span class="theme-toggle-label">Dark</span></button>
       <span class="chip chip-hazardous">Admin</span>
-      <a href="profile.html" class="nav-avatar" title="Ananya Rao">AR</a>
-      <a href="index.html" id="logout-link" class="btn btn-ghost btn-sm">Log Out</a>
+      <a href="profile.html" class="nav-avatar"></a>
+      <a href="#" id="logout-link" class="btn btn-ghost btn-sm">Log Out</a>
     </div>
     <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
       <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -93,7 +119,7 @@
         <section class="admin-section" id="section-content">
           <div class="admin-toolbar">
             <h3 style="margin:0">Educational Content</h3>
-            <button class="btn btn-primary btn-sm" onclick="showToast('Article editor is a placeholder in this demo', 'success')">+ Add Article</button>
+            <button class="btn btn-primary btn-sm" onclick="openArticleModal()">+ Add Article</button>
           </div>
           <div class="table-wrap">
             <table>
@@ -107,7 +133,7 @@
         <section class="admin-section" id="section-categories">
           <div class="admin-toolbar">
             <h3 style="margin:0">Waste Categories</h3>
-            <button class="btn btn-primary btn-sm" onclick="showToast('Category editor is a placeholder in this demo', 'success')">+ Add Category</button>
+            <button class="btn btn-primary btn-sm" onclick="openCategoryModal()">+ Add Category</button>
           </div>
           <div class="table-wrap">
             <table>
@@ -121,9 +147,87 @@
   </div>
 </main>
 
+<div class="modal-overlay" id="modal-article">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 style="margin:0" id="article-modal-title">Add Article</h3>
+      <button class="modal-close" onclick="closeModal('modal-article')" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <form id="article-form">
+      <input type="hidden" id="article-id">
+      <div class="form-group">
+        <label class="form-label" for="article-title">Title</label>
+        <input class="form-control" type="text" id="article-title" placeholder="e.g. Compost Balance 101">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="article-category">Category</label>
+        <input class="form-control" type="text" id="article-category" placeholder="e.g. Composting">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="article-minutes">Read time (minutes)</label>
+        <input class="form-control" type="number" min="1" id="article-minutes" placeholder="3">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="article-excerpt">Excerpt</label>
+        <input class="form-control" type="text" id="article-excerpt" placeholder="Short one-line summary">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="article-body">Body</label>
+        <textarea class="form-control" id="article-body" placeholder="Full article text"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="article-status">Status</label>
+        <select class="form-control" id="article-status">
+          <option value="draft">Draft</option>
+          <option value="published">Published</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Save Article</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-category">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 style="margin:0" id="category-modal-title">Add Category</h3>
+      <button class="modal-close" onclick="closeModal('modal-category')" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <form id="category-form">
+      <input type="hidden" id="category-id">
+      <div class="form-group">
+        <label class="form-label" for="category-name">Name</label>
+        <input class="form-control" type="text" id="category-name" placeholder="e.g. Compostable">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="category-type">Type</label>
+        <select class="form-control" id="category-type"></select>
+        <p class="form-hint" id="category-type-hint">Type can't be changed once a category is created.</p>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="category-description">Description</label>
+        <input class="form-control" type="text" id="category-description" placeholder="What this category covers">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="category-instructions">Disposal instructions</label>
+        <textarea class="form-control" id="category-instructions" placeholder="How to handle this waste"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="category-examples">Examples</label>
+        <input class="form-control" type="text" id="category-examples" placeholder="Comma-separated, e.g. Plastic bottles, Glass jars">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Save Category</button>
+    </form>
+  </div>
+</div>
+
 <footer class="site-footer" style="margin-top:var(--sp-8)">
   <div class="container footer-bottom" style="border-top:none;padding-top:0">
-    <span>© <span data-year></span> EcoSort. All rights reserved.</span>
+    <span>© <span data-year></span> EcoSort AI. All rights reserved.</span>
   </div>
 </footer>
 

@@ -30,7 +30,7 @@
 .btn-ghost { background: transparent; color: var(--color-char-muted); }
 .btn-ghost:hover { background: var(--color-sprout-pale); color: var(--color-moss-dark); }
 
-.btn-amber { background: var(--color-amber); color: var(--color-char); }
+.btn-amber { background: var(--color-amber); color: var(--ink-on-accent); }
 .btn-amber:hover { background: var(--color-amber-dark); color: #fff; }
 
 .btn-danger { background: var(--color-hazardous); color: #fff; }
@@ -50,13 +50,38 @@
 }
 .btn-icon:hover { color: var(--color-moss-dark); border-color: var(--color-moss); }
 
+/* ---- Theme Toggle Button ---- */
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-char);
+  cursor: pointer;
+  transition: background var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+.theme-toggle-btn:hover {
+  border-color: var(--color-moss);
+  background: var(--color-soil-pale);
+  transform: translateY(-1px);
+}
+.theme-toggle-icon {
+  font-size: 1rem;
+  line-height: 1;
+}
+
 /* ---- Cards ---- */
 .card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: var(--sp-5);
-  transition: box-shadow var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
+  transition: background var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
 }
 .card-hover:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 
@@ -177,7 +202,7 @@ tbody tr:hover { background: var(--color-sprout-pale); }
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 22px; height: 22px; padding: 0 var(--sp-2);
   border-radius: var(--radius-full);
-  background: var(--color-amber); color: var(--color-char);
+  background: var(--color-amber); color: var(--ink-on-accent);
   font-size: var(--fs-xs); font-weight: 700;
 }
 
@@ -206,8 +231,8 @@ tbody tr:hover { background: var(--color-sprout-pale); }
   max-width: 340px;
 }
 .toast {
-  background: var(--color-char);
-  color: var(--color-bone);
+  background: var(--inverse-bg);
+  color: var(--inverse-text);
   padding: var(--sp-4);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);

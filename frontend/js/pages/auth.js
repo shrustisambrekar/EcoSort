@@ -40,11 +40,12 @@ function initLoginForm() {
     const res = await loginUser(email, password);
     if (res.success) {
       showToast('Welcome back! Redirecting…', 'success');
-      setTimeout(() => (window.location.href = 'dashboard.html'), 700);
+      const targetPage = res.user && res.user.role === 'admin' ? 'admin.html' : 'dashboard.html';
+      setTimeout(() => window.location.replace(targetPage), 500);
     } else {
       btn.disabled = false;
       btn.textContent = 'Log In';
-      showToast('Could not sign in. Check your details.', 'error');
+      showToast(res.message || 'Could not sign in. Check your details.', 'error');
     }
   });
 }
@@ -74,11 +75,11 @@ function initRegisterForm() {
     const res = await registerUser(name, email, password);
     if (res.success) {
       showToast('Account created! Redirecting…', 'success');
-      setTimeout(() => (window.location.href = 'dashboard.html'), 700);
+      setTimeout(() => window.location.replace('dashboard.html'), 500);
     } else {
       btn.disabled = false;
       btn.textContent = 'Create Account';
-      showToast('Something went wrong. Try again.', 'error');
+      showToast(res.message || 'Something went wrong. Try again.', 'error');
     }
   });
 }

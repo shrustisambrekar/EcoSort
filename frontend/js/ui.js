@@ -114,39 +114,26 @@ function escapeHtml(str) {
   return div.innerHTML;
 }
 
-/* ---- Logout ----
-   Phase 5 fix: this link used to just navigate to index.html without
-   clearing the session, so the JWT/user stayed in localStorage and a
-   direct visit back to e.g. dashboard.html would look "still logged in". */
+/* ---- Logout ---- */
 function initLogout() {
-  const logoutLink = document.getElementById('logout-link');
-  if (!logoutLink) return;
-  logoutLink.addEventListener('click', (e) => {
-    e.preventDefault();
-    localStorage.removeItem('ecosort_token');
-    localStorage.removeItem('ecosort_user');
-    window.location.href = 'index.html';
+  document.querySelectorAll('#logout-link, .btn-logout, [data-logout]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (typeof logout === 'function') {
+        logout();
+      } else {
+        localStorage.clear();
+        sessionStorage.clear();
+        window.location.replace('login.html');
+      }
+    });
   });
 }
 
-/* ---- Navbar avatar ----
-   Phase 5 fix: the "AR" / "Ananya Rao" avatar was static markup on every
-   page regardless of who was actually logged in. Reads the same
-   localStorage user object mockData.js's setSession() stores. */
+/* ---- Navbar & Nav Avatar ---- */
 function initNavAvatar() {
-  const avatarEl = document.querySelector('.nav-avatar');
-  if (!avatarEl) return;
-  try {
-    const stored = localStorage.getItem('ecosort_user');
-    if (!stored) return;
-    const user = JSON.parse(stored);
-    if (user && user.name) {
-      const initials = user.name.trim().split(/\s+/).map((n) => n[0]).join('').slice(0, 2).toUpperCase();
-      avatarEl.textContent = initials || avatarEl.textContent;
-      avatarEl.title = user.name;
-    }
-  } catch (e) {
-    // Corrupt/unexpected localStorage value — leave the placeholder as-is
-    // rather than breaking the page.
+  if (typeof updateNavigation === 'function') {
+    updateNavigation();
   }
 }
+

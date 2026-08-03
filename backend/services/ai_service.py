@@ -92,7 +92,7 @@ def predict(image_path):
     """
     Returns a unified prediction dict regardless of which path produced it:
     {category, confidence, coarse_type, biodegradable, compostable,
-     estimated_compost_time, disposal_instruction, model_source}
+     estimated_compost_time, disposal_instruction, model_source, recommendation}
     """
     if _model is not None:
         category, confidence = _predict_with_model(image_path)
@@ -101,16 +101,18 @@ def predict(image_path):
         category, confidence = _heuristic_predict(image_path)
         source = "fallback_heuristic"
 
-    ref = get_reference(category)
+    from services.recommendation_engine import get_recommendation
+    rec = get_recommendation(category)
     return {
-        "category": category,
+        "category": rec.get("label", category),
         "confidence": confidence,
-        "coarse_type": ref["coarse_type"],
-        "biodegradable": ref["biodegradable"],
-        "compostable": ref["compostable"],
-        "estimated_compost_time": ref["estimated_compost_time"],
-        "disposal_instruction": ref["disposal_instruction"],
+        "coarse_type": rec.get("coarse_type", "landfill"),
+        "biodegradable": rec.get("biodegradable", False),
+        "compostable": rec.get("compostable", False),
+        "estimated_compost_time": rec.get("decomposition_time", "N/A"),
+        "disposal_instruction": rec.get("instructions", ["Dispose properly"])[-1],
         "model_source": source,
+        "recommendation": rec,
     }
 
 

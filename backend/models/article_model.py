@@ -32,6 +32,12 @@ def list_all_admin():
     return res.data or []
 
 
+def find_by_title(title):
+    sb = get_supabase()
+    res = sb.table(TABLE).select("id").eq("title", title).limit(1).execute()
+    return res.data[0] if res.data else None
+
+
 def create_article(fields):
     sb = get_supabase()
     res = sb.table(TABLE).insert(fields).execute()

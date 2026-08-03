@@ -7,26 +7,37 @@
    ============================================================ */
 
 :root {
-  /* ---- Core palette ---- */
-  --color-moss: #3A6B35;
+  /* ---- Prompt Specific CSS Variables ---- */
+  --bg-color: #F7F4EC;
+  --surface-color: #FFFFFF;
+  --card-color: #FFFFFF;
+  --text-color: #2B2B24;
+  --secondary-text: #6B6858;
+  --border-color: #E4DFD0;
+  --primary-color: #3A6B35;
+  --shadow-color: rgba(43, 43, 36, 0.08);
+  --nav-bg: rgba(247, 244, 236, 0.92);
+
+  /* ---- Core EcoSort Palette Aliases ---- */
+  --color-moss: var(--primary-color);
   --color-moss-dark: #26471F;
   --color-sprout: #7FB069;
   --color-sprout-pale: #E8F2E1;
   --color-soil: #8B6F47;
   --color-soil-dark: #6B5636;
   --color-soil-pale: #F1E9DB;
-  --color-bone: #F7F4EC;
-  --color-surface: #FFFFFF;
-  --color-char: #2B2B24;
-  --color-char-muted: #6B6858;
+  --color-bone: var(--bg-color);
+  --color-surface: var(--card-color);
+  --color-char: var(--text-color);
+  --color-char-muted: var(--secondary-text);
   --color-char-faint: #9B9686;
   --color-amber: #D9A441;
   --color-amber-dark: #B8842E;
   --color-amber-pale: #FBF0D9;
-  --color-border: #E4DFD0;
+  --color-border: var(--border-color);
   --color-border-strong: #D3CBB5;
 
-  /* ---- Functional waste-category coding (used everywhere) ---- */
+  /* ---- Functional waste-category coding ---- */
   --color-compostable: #3A6B35;
   --color-compostable-bg: #E8F2E1;
   --color-recyclable: #3E7C8C;
@@ -57,7 +68,7 @@
   --fs-3xl: 3rem;
   --fs-4xl: 3.75rem;
 
-  /* ---- Spacing scale (4px base) ---- */
+  /* ---- Spacing scale ---- */
   --sp-1: 0.25rem;
   --sp-2: 0.5rem;
   --sp-3: 0.75rem;
@@ -75,9 +86,9 @@
   --radius-full: 999px;
 
   /* ---- Shadows ---- */
-  --shadow-sm: 0 1px 2px rgba(43, 43, 36, 0.07);
-  --shadow-md: 0 6px 20px rgba(43, 43, 36, 0.08);
-  --shadow-lg: 0 16px 40px rgba(43, 43, 36, 0.14);
+  --shadow-sm: 0 1px 2px var(--shadow-color);
+  --shadow-md: 0 6px 20px var(--shadow-color);
+  --shadow-lg: 0 16px 40px var(--shadow-color);
 
   /* ---- Motion ---- */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -88,6 +99,58 @@
   /* ---- Layout ---- */
   --container-max: 1180px;
   --nav-height: 72px;
+
+  /* ---- Footer (always a fixed dark banner, independent of light/dark theme,
+     so it never inherits the --color-char/--color-bone swap below) ---- */
+  --footer-bg: #2B2B24;
+  --footer-text: #F7F4EC;
+  --footer-muted: #C9C6B8;
+  --footer-border: #4A4A3E;
+
+  /* ---- Inverse surface (toast) — same fixed-dark-banner treatment as footer,
+     so toasts don't flip to a bright card in dark mode ---- */
+  --inverse-bg: #2B2B24;
+  --inverse-text: #F7F4EC;
+
+  /* ---- Fixed dark ink for text sitting on a fixed-hue accent chip (e.g. the
+     amber .badge) that doesn't itself change between themes ---- */
+  --ink-on-accent: #2B2B24;
+}
+
+/* ---- Dark Mode Tokens ---- */
+[data-theme="dark"],
+html.dark {
+  --bg-color: #0f172a;
+  --surface-color: #111827;
+  --card-color: #1e293b;
+  --text-color: #f8fafc;
+  --secondary-text: #cbd5e1;
+  --border-color: #334155;
+  --primary-color: #22c55e;
+  --shadow-color: rgba(0, 0, 0, 0.5);
+  --nav-bg: rgba(15, 23, 42, 0.92);
+
+  --color-bone: var(--bg-color);
+  --color-surface: var(--card-color);
+  --color-char: var(--text-color);
+  --color-char-muted: var(--secondary-text);
+  --color-char-faint: #94A3B8;
+  --color-border: var(--border-color);
+  --color-border-strong: #475569;
+  --color-soil-pale: #1e293b;
+  --color-moss: var(--primary-color);
+  --color-moss-dark: #4ade80;
+
+  --color-sprout-pale: rgba(34, 197, 94, 0.15);
+  --color-amber-pale: rgba(245, 158, 11, 0.15);
+  --color-compostable-bg: rgba(34, 197, 94, 0.2);
+  --color-recyclable-bg: rgba(56, 189, 248, 0.2);
+  --color-landfill-bg: rgba(148, 163, 184, 0.2);
+  --color-hazardous-bg: rgba(248, 113, 113, 0.2);
+
+  --shadow-sm: 0 1px 3px var(--shadow-color);
+  --shadow-md: 0 6px 20px var(--shadow-color);
+  --shadow-lg: 0 16px 40px var(--shadow-color);
 }
 
 @media (prefers-reduced-motion: reduce) {

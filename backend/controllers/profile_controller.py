@@ -32,54 +32,32 @@ def get_eco_level(points):
 
 
 def get_profile(user_id=None):
-    user = user_model.find_by_id(user_id) if user_id else None
-
-    # Fallback demo profile if user is unauthenticated or not found
+    if not user_id:
+        return error("Authentication required", status_code=401)
+    user = user_model.find_by_id(user_id)
     if not user:
-        user = {
-            "id": user_id or "demo-user",
-            "name": "Ananya Rao",
-            "username": "ananya_eco",
-            "email": "ananya@ecosort.org",
-            "bio": "Passionate about zero-waste living, urban gardening, and sustainable composting.",
-            "location": "San Francisco, CA",
-            "country": "United States",
-            "city": "San Francisco",
-            "occupation": "Environmental Researcher",
-            "website": "https://ecosort.org",
-            "github": "github.com/ananyarao",
-            "linkedin": "linkedin.com/in/ananyarao",
-            "instagram": "@ananya_eco",
-            "created_at": "2026-01-15T00:00:00Z",
-            "eco_points": 350,
-            "coins": 350,
-            "streak_days": 12
-        }
+        return error("User not found", status_code=404)
 
     points = user.get("eco_points") or user.get("coins") or 0
     streak = user.get("streak_days") or user.get("streak") or 0
 
-    # Correct model method calls: list_for_user instead of non-existent get_user_history/get_user_logs
-    classifications = classification_model.list_for_user(user["id"], limit=500) if user.get("id") and user["id"] != "demo-user" else []
-    compost_logs = compost_model.list_for_user(user["id"], limit=500) if user.get("id") and user["id"] != "demo-user" else []
+    classifications = classification_model.list_for_user(user["id"], limit=500) if user.get("id") else []
+    compost_logs = compost_model.list_for_user(user["id"], limit=500) if user.get("id") else []
 
     organic_count = sum(1 for c in classifications if (c.get("predicted_category") or "").lower() in ["organic", "biodegradable"])
     plastic_count = sum(1 for c in classifications if (c.get("predicted_category") or "").lower() == "plastic")
     metal_count = sum(1 for c in classifications if (c.get("predicted_category") or "").lower() in ["metal", "aluminum"])
     glass_count = sum(1 for c in classifications if (c.get("predicted_category") or "").lower() == "glass")
-    total_classified = len(classifications) if classifications else 28
+    total_classified = len(classifications)
 
-    if not organic_count and not plastic_count:
-        organic_count, plastic_count, metal_count, glass_count = 16, 8, 2, 2
-
-    total_compost_kg = sum(float(c.get("quantity_kg", 0)) for c in compost_logs) if compost_logs else 24.5
+    total_compost_kg = sum(float(c.get("quantity_kg", 0)) for c in compost_logs)
     trees_saved = round(total_compost_kg * 0.05 + total_classified * 0.01, 1)
     carbon_saved_kg = round(total_compost_kg * 2.5 + total_classified * 0.2, 1)
     co2_reduction_kg = round(carbon_saved_kg * 1.8, 1)
 
     # Achievements calculation
     all_achievements = achievement_model.list_achievements() if hasattr(achievement_model, "list_achievements") else []
-    user_badges = achievement_model.list_earned(user["id"]) if user.get("id") and user["id"] != "demo-user" and hasattr(achievement_model, "list_earned") else []
+    user_badges = achievement_model.list_earned(user["id"]) if user.get("id") and hasattr(achievement_model, "list_earned") else []
     unlocked_ids = {b.get("achievement_id") for b in user_badges} if user_badges else set()
 
     achievements_data = []
@@ -106,20 +84,17 @@ def get_profile(user_id=None):
 
     city = user.get("city") or ""
     country = user.get("country") or ""
-    loc_str = user.get("location") or (f"{city}, {country}".strip(", ") if (city or country) else "San Francisco, CA")
+    loc_str = user.get("location") or (f"{city}, {country}".strip(", ") if (city or country) else "")
 
     socials = user.get("social_links") or {}
     if not isinstance(socials, dict):
         socials = {}
-    socials.setdefault("instagram", user.get("instagram") or "@ananya_eco")
-    socials.setdefault("linkedin", user.get("linkedin") or "linkedin.com/in/ananyarao")
-    socials.setdefault("github", user.get("github") or "github.com/ananyarao")
 
     profile_payload = {
         "id": user.get("id"),
-        "name": user.get("name") or "Ananya Rao",
-        "username": user.get("username") or "ananya_eco",
-        "email": user.get("email") or "ananya@ecosort.org",
+        "name": user.get("name") or "",
+        "username": user.get("username") or "",
+        "email": user.get("email") or "",
         "phone": user.get("phone") or "",
         "gender": user.get("gender") or "",
         "dob": str(user.get("dob")) if user.get("dob") else "",
@@ -127,12 +102,12 @@ def get_profile(user_id=None):
         "state": user.get("state") or "",
         "city": user.get("city") or "",
         "address": user.get("address") or "",
-        "occupation": user.get("occupation") or "Environmental Researcher",
-        "website": user.get("website") or "https://ecosort.org",
+        "occupation": user.get("occupation") or "",
+        "website": user.get("website") or "",
         "github": user.get("github") or socials.get("github") or "",
         "linkedin": user.get("linkedin") or socials.get("linkedin") or "",
         "instagram": user.get("instagram") or socials.get("instagram") or "",
-        "bio": user.get("bio") or "Passionate about zero-waste living, urban gardening, and sustainable composting.",
+        "bio": user.get("bio") or "",
         "location": loc_str,
         "avatarUrl": user.get("avatar_url"),
         "bannerUrl": user.get("banner_url"),
@@ -174,9 +149,9 @@ def get_profile(user_id=None):
             "twoFactorEnabled": (user.get("security_settings") or {}).get("two_factor_enabled", False),
             "emailVerified": (user.get("security_settings") or {}).get("email_verified", True),
             "lastLoginAt": format_iso_date(user.get("last_login_at") or user.get("created_at")),
-            "currentDevice": "Chrome on Windows 11",
+            "currentDevice": "Web Browser",
             "activeSessions": [
-                {"device": "Chrome (Current)", "location": loc_str or "Local", "lastActive": "Just now"}
+                {"device": "Web Browser (Current)", "location": loc_str or "Local", "lastActive": "Just now"}
             ]
         }
     }
@@ -184,8 +159,8 @@ def get_profile(user_id=None):
 
 
 def update_profile(user_id, data):
-    if not user_id or user_id == "demo-user":
-        return success(data, "Profile updated (demo mode)")
+    if not user_id:
+        return error("Authentication required", status_code=401)
 
     user = user_model.find_by_id(user_id)
     if not user:
@@ -233,13 +208,14 @@ def update_profile(user_id, data):
 
 
 def upload_photo(user_id, file, photo_type="avatar"):
+    if not user_id:
+        return error("Authentication required", status_code=401)
     try:
         subfolder = "avatars" if photo_type in ["avatar", "photo"] else "banners"
         image_url = upload_service.save_profile_image(file, subfolder=subfolder)
 
-        if user_id and user_id != "demo-user":
-            field_name = "avatar_url" if photo_type in ["avatar", "photo"] else "banner_url"
-            user_model.update_user(user_id, {field_name: image_url, "updated_at": datetime.datetime.now(datetime.timezone.utc).isoformat()})
+        field_name = "avatar_url" if photo_type in ["avatar", "photo"] else "banner_url"
+        user_model.update_user(user_id, {field_name: image_url, "updated_at": datetime.datetime.now(datetime.timezone.utc).isoformat()})
 
         return success({"url": image_url}, f"{photo_type.capitalize()} uploaded successfully")
     except ValueError as ve:
@@ -249,15 +225,18 @@ def upload_photo(user_id, file, photo_type="avatar"):
 
 
 def delete_photo(user_id, photo_type="avatar"):
-    if user_id and user_id != "demo-user":
-        field_name = "avatar_url" if photo_type in ["avatar", "photo"] else "banner_url"
-        user_model.update_user(user_id, {field_name: None, "updated_at": datetime.datetime.now(datetime.timezone.utc).isoformat()})
+    if not user_id:
+        return error("Authentication required", status_code=401)
+    field_name = "avatar_url" if photo_type in ["avatar", "photo"] else "banner_url"
+    user_model.update_user(user_id, {field_name: None, "updated_at": datetime.datetime.now(datetime.timezone.utc).isoformat()})
     return success(None, f"{photo_type.capitalize()} removed")
 
 
 def get_activity_timeline(user_id=None):
-    classifications = classification_model.list_for_user(user_id, limit=20) if user_id and user_id != "demo-user" else []
-    compost_logs = compost_model.list_for_user(user_id, limit=20) if user_id and user_id != "demo-user" else []
+    if not user_id:
+        return error("Authentication required", status_code=401)
+    classifications = classification_model.list_for_user(user_id, limit=20)
+    compost_logs = compost_model.list_for_user(user_id, limit=20)
 
     timeline = []
     for c in classifications:
@@ -277,43 +256,22 @@ def get_activity_timeline(user_id=None):
             "icon": "🌱"
         })
 
-    if not timeline:
-        timeline = [
-            {
-                "type": "classification",
-                "title": "Classified item as Organic",
-                "desc": "Banana Peel — 98% confidence",
-                "time": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                "icon": "📷"
-            },
-            {
-                "type": "compost",
-                "title": "Logged 3.5kg of compost",
-                "desc": "Kitchen waste added to backyard bin",
-                "time": (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                "icon": "🌱"
-            },
-            {
-                "type": "system",
-                "title": "Account Setup Complete",
-                "desc": "Joined the EcoSort sustainable waste management platform.",
-                "time": "2026-01-15T00:00:00Z",
-                "icon": "✨"
-            }
-        ]
-
     timeline.sort(key=lambda x: x.get("time") or "", reverse=True)
     return success(timeline[:30])
 
 
 def get_stats(user_id=None):
-    user = user_model.find_by_id(user_id) if user_id else None
-    classifications = classification_model.list_for_user(user_id, limit=500) if user_id and user_id != "demo-user" else []
-    compost_logs = compost_model.list_for_user(user_id, limit=500) if user_id and user_id != "demo-user" else []
+    if not user_id:
+        return error("Authentication required", status_code=401)
+    user = user_model.find_by_id(user_id)
+    if not user:
+        return error("User not found", status_code=404)
+    classifications = classification_model.list_for_user(user_id, limit=500)
+    compost_logs = compost_model.list_for_user(user_id, limit=500)
     
-    total_classified = len(classifications) if classifications else 28
-    total_compost_kg = sum(float(c.get("quantity_kg", 0)) for c in compost_logs) if compost_logs else 24.5
-    streak = (user.get("streak_days") if user else 12) or 12
+    total_classified = len(classifications)
+    total_compost_kg = sum(float(c.get("quantity_kg", 0)) for c in compost_logs)
+    streak = user.get("streak_days", 0) or 0
     
     return success({
         "totalClassified": total_classified,
@@ -326,10 +284,14 @@ def get_stats(user_id=None):
 
 
 def get_rewards(user_id=None):
-    user = user_model.find_by_id(user_id) if user_id else None
-    points = (user.get("eco_points") if user else 350) or 350
+    if not user_id:
+        return error("Authentication required", status_code=401)
+    user = user_model.find_by_id(user_id)
+    if not user:
+        return error("User not found", status_code=404)
+    points = user.get("eco_points") or 0
     return success({
-        "coins": user.get("coins") if user and user.get("coins") else points,
+        "coins": user.get("coins") if user.get("coins") is not None else points,
         "redeemedRewards": [],
         "availableRewards": [
             {"id": "r1", "title": "$5 Eco Store Voucher", "cost": 250, "icon": "🎁"},
@@ -341,18 +303,22 @@ def get_rewards(user_id=None):
 
 
 def get_achievements(user_id=None):
-    user = user_model.find_by_id(user_id) if user_id else None
-    points = (user.get("eco_points") if user else 350) or 350
-    streak = (user.get("streak_days") if user else 12) or 12
+    if not user_id:
+        return error("Authentication required", status_code=401)
+    user = user_model.find_by_id(user_id)
+    if not user:
+        return error("User not found", status_code=404)
+    points = user.get("eco_points") or 0
+    streak = user.get("streak_days") or 0
     
-    classifications = classification_model.list_for_user(user_id, limit=500) if user_id and user_id != "demo-user" else []
-    compost_logs = compost_model.list_for_user(user_id, limit=500) if user_id and user_id != "demo-user" else []
+    classifications = classification_model.list_for_user(user_id, limit=500)
+    compost_logs = compost_model.list_for_user(user_id, limit=500)
     
-    total_classified = len(classifications) if classifications else 28
-    total_compost_kg = sum(float(c.get("quantity_kg", 0)) for c in compost_logs) if compost_logs else 24.5
+    total_classified = len(classifications)
+    total_compost_kg = sum(float(c.get("quantity_kg", 0)) for c in compost_logs)
 
     all_achievements = achievement_model.list_achievements() if hasattr(achievement_model, "list_achievements") else []
-    user_badges = achievement_model.list_earned(user_id) if user_id and user_id != "demo-user" and hasattr(achievement_model, "list_earned") else []
+    user_badges = achievement_model.list_earned(user_id) if hasattr(achievement_model, "list_earned") else []
     unlocked_ids = {b.get("achievement_id") for b in user_badges} if user_badges else set()
 
     achievements_data = []
@@ -377,29 +343,27 @@ def get_achievements(user_id=None):
     return success(achievements_data)
 
 
-
 def update_preferences(user_id, prefs):
-    if user_id and user_id != "demo-user":
-        updated = user_model.update_user(user_id, {"preferences": prefs})
-        return success(updated.get("preferences") if updated else prefs, "Preferences saved")
-    return success(prefs, "Preferences saved")
+    if not user_id:
+        return error("Authentication required", status_code=401)
+    updated = user_model.update_user(user_id, {"preferences": prefs})
+    return success(updated.get("preferences") if updated else prefs, "Preferences saved")
 
 
 def update_privacy(user_id, privacy):
-    if user_id and user_id != "demo-user":
-        updated = user_model.update_user(user_id, {"privacy_settings": privacy})
-        return success(updated.get("privacy_settings") if updated else privacy, "Privacy settings saved")
-    return success(privacy, "Privacy settings saved")
+    if not user_id:
+        return error("Authentication required", status_code=401)
+    updated = user_model.update_user(user_id, {"privacy_settings": privacy})
+    return success(updated.get("privacy_settings") if updated else privacy, "Privacy settings saved")
 
 
 def change_password(user_id, data):
+    if not user_id:
+        return error("Authentication required", status_code=401)
     old_pw = data.get("oldPassword")
     new_pw = data.get("newPassword")
     if not old_pw or not new_pw:
         return error("Both current and new password are required", status_code=400)
-
-    if not user_id or user_id == "demo-user":
-        return success(None, "Password updated successfully")
 
     user = user_model.find_by_id(user_id)
     if not user:
@@ -411,3 +375,4 @@ def change_password(user_id, data):
     new_hash = werkzeug.security.generate_password_hash(new_pw)
     user_model.update_user(user_id, {"password_hash": new_hash})
     return success(None, "Password updated successfully")
+

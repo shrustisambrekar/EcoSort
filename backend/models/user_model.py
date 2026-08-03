@@ -117,3 +117,38 @@ def monthly_growth(months=6):
 
     labels = [d.strftime("%b") for d in month_starts]
     return labels, counts
+
+
+def delete_user(user_id):
+    sb = get_supabase()
+    sb.table(TABLE).delete().eq("id", user_id).execute()
+
+
+def count_active_today():
+    sb = get_supabase()
+    today_start = datetime.date.today().isoformat()
+    try:
+        res = sb.table(TABLE).select("id", count="exact").gte("last_login_at", today_start).execute()
+        return res.count or 0
+    except Exception:
+        return 0
+
+
+def count_new_this_week():
+    sb = get_supabase()
+    week_ago = (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
+    try:
+        res = sb.table(TABLE).select("id", count="exact").gte("created_at", week_ago).execute()
+        return res.count or 0
+    except Exception:
+        return 0
+
+
+def total_points_all():
+    sb = get_supabase()
+    try:
+        res = sb.table(TABLE).select("eco_points").execute()
+        return sum((row.get("eco_points") or 0) for row in (res.data or []))
+    except Exception:
+        return 0
+

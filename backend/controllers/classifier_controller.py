@@ -47,20 +47,41 @@ def classify(user_id, image_url):
     award_points(user_id, POINTS["classification"])
     check_and_award_achievements(user_id)
 
+    rec = result.get("recommendation") or {}
+
     data = {
         "id": record["id"] if record else None,
-        "category": coarse_name,
+        "category": rec.get("category", coarse_name),
         "type": result["coarse_type"],
         "confidence": result["confidence"],
         "description": f"Identified as likely {result['category'].lower()} based on visual features.",
         "disposalRecommendation": result["disposal_instruction"],
         "compostable": result["compostable"],
         "imageUrl": image_url,
-        # New in Phase 4 — additive, existing frontend code ignores unknown fields
         "detailedCategory": result["category"],
         "biodegradable": result["biodegradable"],
         "estimatedCompostTime": result["estimated_compost_time"],
         "modelSource": result["model_source"],
+        # Extended fields required by intelligent recommendation engine
+        "label": rec.get("label", result["category"]),
+        "disposal_bin": rec.get("disposal_bin", "General Waste Bin"),
+        "disposal_summary": rec.get("disposal_summary", result["disposal_instruction"]),
+        "disposal_icon": rec.get("disposal_icon", "⚫"),
+        "badge_icon": rec.get("badge_icon", "♻"),
+        "badge_color": rec.get("badge_color", "#3b82f6"),
+        "instructions": rec.get("instructions", [result["disposal_instruction"]]),
+        "avoid": rec.get("avoid", ["Do not litter"]),
+        "environmental_tip": rec.get("environmental_tip", "Proper disposal protects natural habitats."),
+        "decomposition_time": rec.get("decomposition_time", result["estimated_compost_time"]),
+        "recycling_tips": rec.get("recycling_tips", []),
+        "eco_fact": rec.get("eco_fact", "Recycling conserves natural resources for future generations."),
+        "facts_pool": rec.get("facts_pool", []),
+        "disposal": rec.get("disposal", {
+            "where": rec.get("disposal_bin", "General Waste Bin"),
+            "do": result["disposal_instruction"],
+            "avoid": "Do not litter or burn.",
+            "impact": "Proper disposal protects natural habitats."
+        })
     }
     return success(data, "Image classified successfully")
 

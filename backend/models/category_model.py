@@ -25,3 +25,8 @@ def update_category(category_id, fields):
     sb = get_supabase()
     res = sb.table(TABLE).update(fields).eq("id", category_id).execute()
     return res.data[0] if res.data else None
+
+
+def delete_category(category_id):
+    sb = get_supabase()
+    sb.table(TABLE).delete().eq("id", category_id).execute()

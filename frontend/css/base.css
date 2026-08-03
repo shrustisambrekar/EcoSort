@@ -13,6 +13,7 @@ body {
   line-height: 1.6;
   color: var(--color-char);
   background: var(--color-bone);
+  transition: background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
   -webkit-font-smoothing: antialiased;
 }
 
